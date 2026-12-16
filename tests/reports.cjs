@@ -48,6 +48,14 @@ async function check(browser,width){
   await match('.walkthrough',/Read the meal summary/);
   if(full)await capture('sample-tray');
   await click('#action-meal-1');await match('#openCount',/1/);
+  if(full){
+    await click('#nav-weekly');await match('.weekPlan',/1 open follow-up(?!s)/);
+    await click('#nav-tasks');await click('[data-done="meal-1"]');
+    await match('.completionNote',/Completed/);await click('#recordOutcome');
+    assert.equal(await p.evaluate(()=>document.activeElement.id),'outcome-meal-1');
+    await pick('#outcome-meal-1','2');await click('[data-done="meal-1"]');await click('#view-open');
+    await click('#source-meal-1');
+  }
   await click('[data-person="R02"]');await match('h1',/Resident R02/);
   await match('.portion',/100%/);await match('.portions',/50%/);await match('.context',/6 of 7/);
   await match('.brief',/cod/);await match('.records',/Pending/);

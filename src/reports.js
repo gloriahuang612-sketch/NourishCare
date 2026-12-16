@@ -3,7 +3,7 @@
 const tasksKey='nc-v2-follow-ups-1';
 const times=['This shift','Next lunch','Weekly meeting'];
 const outcomes=['Choose outcome','Record checked','Asked resident','Shared at handover','Checked next meal','No further action'];
-let tasks=[], taskView='open', personId='R02', personBack=null, highlightKey=null;
+let tasks=[], taskView='open', personId='R02', personBack=null, highlightKey=null, lastCompleted=null;
 const countOpen=()=>tasks.filter(t=>!t.done).length;
 const rowsFor=id=>trays.filter(t=>t.id===id);
 const unknownValue='—';
@@ -56,7 +56,7 @@ function personAdvice(id,s){
   const observation=s.kind==='repeat'?`${id} left ${s.zeros} mains untouched across ${s.mainCount} recorded main portions.`:
     s.kind==='single'?'One main was recorded as untouched this week.':
     ['chicken','cod'].includes(s.kind)?`${id} ate ${pct(s.portions[1].average)} of the cod and ${pct(s.portions[0].average)} of the chicken on average.${s.zeros?' One main was untouched.':''}`:
-    s.kind==='gaps'?`${s.missing} of ${s.total} lunches still need checking.`:'Every lunch has a complete record and no main was left untouched.';
+    s.kind==='gaps'?`${s.missing} of ${s.total} lunches still ${s.missing===1?'needs':'need'} checking.`:'Every lunch has a complete record and no main was left untouched.';
   return {title,detail,due,observation};
 }
 function teamAdvice(key,w){
@@ -213,9 +213,9 @@ function weekly(){
  <p class="note">This list prompts a conversation. It has no clinical threshold.</p></section>
  </div>
  <section class="reportSection weekPlan">
- <div class="row"><h2>Next steps</h2><button class="link" data-page="tasks">${countOpen()} open follow-ups ${icon('next',16)}</button></div>
+ <div class="row"><h2>Next steps</h2><button class="link" data-page="tasks">${plural(countOpen(),'open follow-up')} ${icon('next',16)}</button></div>
  <div class="weekLine"><div><h3>${w.complete} of ${w.total} lunches complete</h3>
- <p>${w.missing} trays to check. Missing observations can overlap on the same tray.</p>
+ <p>${plural(w.missing,'tray')} to check. Missing observations can overlap on the same tray.</p>
  <div class="fieldCounts">${w.gaps.map((n,i)=>`<span>${['Main','Rice','Broccoli'][i]} <strong>${n}</strong></span>`).join('')}</div>
  ${w.missing?'<button id="reviewGaps" class="link">Review incomplete trays '+icon('next',16)+'</button>':''}</div>
  ${w.missing?actionBlock('team-gaps',gaps.title,gaps):'<p>Every scheduled lunch has three recorded portions.</p>'}</div>
@@ -248,6 +248,7 @@ function taskRow(task){
 }
 function taskList(){
  const open=countOpen(),completed=tasks.length-open;
+ const recent=taskView==='open'&&tasks.find(t=>t.key===lastCompleted&&t.done);
  const shown=tasks.filter(t=>taskView==='all'||t.done===(taskView==='done')).sort((a,b)=>Number(a.done)-Number(b.done)||a.due-b.due);
  const rows=`<ul class="taskRows">${shown.map(taskRow).join('')}</ul>`;
  const empty=!tasks.length?'Your follow-up list is empty.':taskView==='done'?'No completed follow-ups yet.':'No open follow-ups.';
@@ -257,6 +258,7 @@ function taskList(){
  <button class="small" data-page="weekly">Weekly report ${icon('next',16)}</button></div>
  <p class="intro">Choose when to follow up. Mark the task done, then record the outcome under Completed. This list stays in this tab.</p>
  <div class="queues planViews" role="group" aria-label="Follow-up status">${[['open','Open',open],['done','Completed',completed],['all','All',tasks.length]].map(([key,name,n])=>`<button id="view-${key}" data-view="${key}" aria-pressed="${taskView===key}">${name} <span>${n}</span></button>`).join('')}</div>
+ ${recent?`<div class="spotlight completionNote">${icon('check',18)}<div><strong>Completed</strong><span>${sourceInfo(recent.key).label}</span></div><button id="recordOutcome" class="link">Record outcome ${icon('next',16)}</button></div>`:''}
  ${shown.length?rows:`<div class="emptyPlan"><h2>${empty}</h2><button class="link" data-page="people">Review a resident ${icon('next',16)}</button></div>`}
  ${suggestions.length&&taskView!=='done'?`<section class="reportSection"><h2>Suggested this week</h2><div class="suggestions">${suggestions.map(key=>{
  const s=teamAdvice(key,w);return actionBlock(key,s.title,s)
@@ -272,7 +274,12 @@ function refreshTaskUI(focus,text,scroll=false){
 }
 function handleFollowUp(el){
  const a=el.dataset;
- if(a.view){taskView=a.view;render(el.id,scrollY);return true}
+ if(el.id==='recordOutcome'){
+   const target='outcome-'+lastCompleted;
+   lastCompleted=null;taskView='done';render(target,scrollY);
+   document.getElementById(target)?.scrollIntoView({block:'center'});return true;
+ }
+ if(a.view){lastCompleted=null;taskView=a.view;render(el.id,scrollY);return true}
  if(a.find){
    taskView='all';page='tasks';render('task-'+a.find);
    $('#task-'+a.find)?.scrollIntoView({block:'center'});return true;
@@ -286,6 +293,7 @@ function handleFollowUp(el){
  }
  const key=a.add||a.done||a.remove||a.refresh;
  if(!key)return false;
+ lastCompleted=null;
  const s=sourceInfo(key),task=tasks.find(t=>t.key===key);
  if(a.add&&!task){
    tasks.unshift({key,code:s.code,due:s.due,done:false,outcome:0});
@@ -296,7 +304,9 @@ function handleFollowUp(el){
    if(a.done){task.done=!task.done;task.outcome=0}
    if(a.refresh){task.code=s.code;task.done=false;task.due=s.due;task.outcome=0}
    const stays=!a.remove&&(taskView==='all'||task.done===(taskView==='done'));
-   refreshTaskUI(stays?'task-'+key:'view-'+taskView,a.remove?'Follow-up removed.':task.done?'Follow-up completed.':'Follow-up open.',true);
+   if(a.done&&task.done&&taskView==='open')lastCompleted=key;
+   refreshTaskUI(lastCompleted?'recordOutcome':stays?'task-'+key:'view-'+taskView,
+     a.remove?'Follow-up removed.':task.done?'Follow-up completed.':'Follow-up open.',true);
  }
  return true;
 }

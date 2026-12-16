@@ -315,6 +315,7 @@ function openTray(t,focus){
  sortList();page='log';render('unknown'+t.key+'-'+Math.max(0,t.items.findIndex(i=>!i||i.value===null)))
 }
 function render(focus='',position=null){
+ if(page!=='tasks')lastCompleted=null;
  $('#openCount').textContent=countOpen();
  $('#openCount').classList.toggle('busy',!!countOpen());
  $('#nav-tasks').setAttribute('aria-label','Follow-ups, '+countOpen()+' open');
@@ -414,7 +415,7 @@ document.addEventListener('click',e=>{
      const message=weight(m.eaten)+' protein eaten. '+mealAdvice(trays[k],m).detail;
      requestAnimationFrame(()=>{
        $('#live').textContent=saved+'. '+message;
-       const action=result.querySelector('.actionFoot');
+       const action=result.querySelector('.resultLinks');
        if(action&&action.getBoundingClientRect().bottom>innerHeight-10){
          const y=Math.min(action.getBoundingClientRect().bottom-innerHeight+14,
            Math.max(0,result.getBoundingClientRect().top-16));
@@ -448,4 +449,8 @@ dialog.addEventListener('close',()=>{
 document.querySelectorAll('nav button').forEach(el=>el.id='nav-'+el.dataset.page);
 render();
 // A shareable demonstration starts on a real gap, without writing an observation.
-if(location.hash==='#sample'&&$('#tryExample'))$('#tryExample').click();
+function sampleFromLink(){
+ if(location.hash==='#sample'&&$('#tryExample'))$('#tryExample').click();
+}
+window.addEventListener('hashchange',sampleFromLink);
+sampleFromLink();
