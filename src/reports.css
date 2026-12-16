@@ -1,0 +1,340 @@
+/* The product navigation keeps the two reports and handover list within reach. */
+.head{display:grid;grid-template-columns:auto 1fr auto auto;grid-template-rows:40px 24px;
+ padding-block:7px;gap:0 24px;min-height:0}
+.brand{align-self:end}
+.brand svg{width:34px;height:34px}
+.demo{grid-area:2/1;font-size:12px;margin:0 0 0 3px;gap:6px}
+nav{grid-area:1/2/3/4;margin:-7px 0;gap:clamp(16px,2vw,32px);justify-content:center}
+nav button{white-space:nowrap}
+#nav-method{font-size:14px;font-weight:500}
+#reset{grid-area:1/4/3/5}
+#openCount{font-size:12px;line-height:21px;min-width:21px;background:var(--sage);border-radius:5px;color:var(--green);padding-inline:4px}
+#openCount.busy{background:var(--green);color:white}
+.foot,.endNote,.exportTools,.overviewActions,.actionFoot,.spotlight,.chooser,.movePair,.resultLinks,.measurePlot,.fieldCounts,.taskButtons,.roster,.missingLine{display:flex;align-items:center;gap:12px}
+.foot,.endNote{justify-content:space-between;font-size:13px;color:var(--muted);border-top:1px solid var(--rule);padding-block:16px}
+.foot{margin-top:12px}
+.spotlight{font-size:15px;background:var(--sage);padding:7px 22px;border-block:1px solid #cbded2;margin-top:20px;color:#264e42;border-radius:6px}
+.spotlight strong{margin-right:12px}
+.spotlight .link{margin-left:auto}
+.spotlight svg{color:var(--green)}
+.overview .small{color:var(--green);font-size:15px}
+.residentLink{color:var(--green);min-width:44px;justify-content:start;font-weight:700;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#9ab9aa}
+.residentLink:hover{ text-decoration-color:currentColor }
+.focusedTray{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,66px)}
+.focusedTray article{padding:24px 28px}
+.focusedTray .choices button{min-height:46px}
+.mealResult{min-width:0;padding:18px 0 0;border-top:2px solid var(--green)}
+.resultTitle>span,.mealTotal span,.metricCaption,.actionFoot>span,.note,.taskText p,.intro,.portions small,.breakdown small,.weekLine p,.resultLinks details{color:var(--muted);font-size:14px}
+.mealTotal{display:flex;align-items:baseline;gap:12px;margin-top:24px;flex-wrap:wrap;line-height:1}
+.mealTotal strong{font-size:clamp(36px,3.4vw,52px);letter-spacing:-.04em;font-weight:550;color:var(--green)}
+.mealTotal span{font-size:17px}
+.amountLine{overflow:hidden;background:#dbe2d9;height:10px;border-radius:3px}
+.amountLine span{height:100%;display:block;background:var(--green);border-radius:2px}
+.mealResult .amountLine{margin:15px 0 7px}
+.metricCaption strong,.metricCaption b{font-weight:600;color:var(--green)}
+.metricCaption strong{font-size:17px}
+.missingLine{padding:18px 0 0;color:var(--amber);font-weight:600}
+.fact{margin:16px 0 22px;font-size:17px}
+.actionBlock h3,.taskRow h3,.weekLine h3{font-size:18px;line-height:1.3;font-weight:650;letter-spacing:-.015em}
+.actionBlock p,.weekLine p,.taskText p{margin-top:6px;line-height:1.5;text-wrap:pretty}
+.mealResult:not(.mini) .actionBlock{padding:21px 24px;background:var(--sage);border-left:3px solid var(--green)}
+.actionBlock p{font-size:15px;color:#314f45}
+.actionFoot{margin-top:16px;flex-wrap:wrap;gap:6px 14px}
+.actionFoot>span{font-size:13px}
+.addAction{background:var(--green);color:white;border-color:var(--green)}
+.addAction:hover:not(:disabled){color:white;background:var(--ink)}
+.inPlan{font-size:15px}
+.resultLinks{align-items:start;margin-top:10px;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.resultLinks summary{padding:11px 0;border:0;text-align:end;min-height:44px}
+.resultLinks details .row{border-top:1px solid var(--rule);padding:6px 0}
+.resultLinks details[open]{min-width:min(100%,235px)}
+.miniLinks{border-top:1px solid var(--rule);margin:12px 0 -12px}
+.mealResult.mini{margin-top:15px;padding-top:14px;border-width:1px}
+.mini h3{font-size:16px}
+.mini .mealTotal{gap:9px;margin-top:12px}
+.mini .mealTotal strong{font-size:30px}
+.mini .mealTotal span,.mini .fact,.mini .actionBlock p,.mini .missingLine{font-size:14px}
+.mini .fact{margin:8px 0 14px}
+.mini .resultLinks{margin:0 0 -8px}
+.mini .actionBlock{border-top:1px solid var(--rule);padding-top:14px}
+.mini .actionFoot{margin-top:10px}
+main[data-screen=log]:has(.focusedTray){max-width:1072px}
+.logtitle h1{margin-bottom:6px}
+.chooser{margin:24px 0 0}
+.chooser label{color:var(--muted);font-size:15px}
+.chooser select{min-width:112px;font-weight:600}
+.movePair{gap:4px}
+.movePair button{padding:0;min-width:44px}
+.chooser>.link{margin-left:auto}
+.chooser+.insightHead{margin-top:26px}
+.insightHead{margin-bottom:28px}
+.reportGrid{display:grid;grid-template-columns:minmax(0,1.38fr) minmax(360px,1fr);gap:clamp(26px,4vw,60px);align-items:start}
+.reportGrid>div{padding-top:22px;border-top:1px solid #99b1a5}
+.proteinPlot h2{margin-bottom:12px}
+.proteinPlot .legend{margin-bottom:39px}
+.measurePlot{margin:0 0 62px 46px;gap:0;position:relative;height:165px}
+.ruleLine{position:absolute;width:100%;border-top:1px solid var(--rule);font-size:12px;color:var(--muted)}
+.ruleLine span{position:absolute;right:calc(100% + 8px);top:-9px;white-space:nowrap}
+.measureCol{flex:1;height:100%;position:relative;display:flex;align-items:flex-end;justify-content:center}
+.measureBar,.gapCol{position:relative;width:56%;max-width:52px;border:1px solid #598579;background:#f0f4ec;border-radius:3px 3px 0 0;display:flex;align-items:end;justify-content:center}
+.measureBar i{display:flex;justify-content:center;position:relative;background:var(--green);width:100%;font-style:normal}
+.measureBar i b{bottom:auto;top:4px;color:white;line-height:1.1}
+.measureBar i b.above{bottom:calc(100% + 4px);top:auto;color:var(--green)}
+.measureBar b,.gapCol span{position:absolute;bottom:calc(100% + 4px);font-size:13px;color:var(--green);font-weight:650}
+.unseen{background:repeating-linear-gradient(135deg,#f4e8ce 0 4px,#bd9659 4px 5px)}
+.gapCol{height:7%;border:0}
+.gapCol span{color:var(--amber)}
+.colLabel{position:absolute;top:calc(100% + 6px);text-align:center;font-size:13px;font-weight:600}
+.colLabel small{display:block;color:var(--muted);font-size:12px;font-weight:450}
+.portions{border-top:1px solid var(--rule);padding:23px 0 0;margin-top:22px}
+.portions .note{margin-top:5px}
+.portion{display:grid;grid-template-columns:145px 1fr 65px;align-items:center;gap:12px;margin-top:16px}
+.portion b{font-weight:600}
+.portion small,.breakdown small{display:block;font-size:13px}
+.portion strong{text-align:right;font-size:18px;color:var(--green)}
+.brief{background:#e7efe6;padding:26px 30px;border-radius:10px}
+.brief h2{font-family:inherit;letter-spacing:0;font-size:15px;color:var(--green);font-weight:650}
+.finding{font:500 clamp(27px,2.15vw,32px)/1.14 var(--serif);text-wrap:pretty;letter-spacing:-.025em;margin:16px 0}
+.brief .actionBlock{border-top:1px solid #bed1c3;padding-top:18px;margin-top:20px}
+.breakdown{margin:22px 0 10px}
+.breakdown>div{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #c6d6ca;padding-block:13px;font-size:15px}
+.breakdown dd{margin:0 0 0 10px;font-size:20px;color:var(--green);font-weight:650}
+.brief .note{color:#425e52;font-size:13px}
+.reportSection{margin-top:36px}
+.reportTable{width:100%;text-align:left;border-collapse:collapse;font-size:15px;margin:16px 0 25px}
+.reportTable td,.reportTable th{padding:4px 12px;border-bottom:1px solid var(--rule)}
+.reportTable thead th{background:#e9ece4;color:#42564f;font-size:13px;padding-block:11px;font-weight:600}
+.reportTable td>span{display:none}
+.reportTable td:last-child{text-align:right}
+.reportTable tbody tr:hover{background:var(--card)}
+.endNote{border:0;padding:0}
+.dayTable{font-size:14px;margin-top:20px}
+.dayTable td,.dayTable th{padding:10px 8px}
+.dayTable tbody th{white-space:nowrap}
+.dayTable th:last-child{text-align:right}
+.weekReport .brief>p:not(.finding){font-size:14px}
+.roster{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:14px}
+.personTag{font-size:14px;color:var(--green);min-width:0;padding-inline:4px;gap:5px;background:#fffefa;border:1px solid #a8c2b3;border-radius:5px}
+.personTag span{font-size:12px;color:var(--muted)}
+.personTag:hover{border-color:var(--green)}
+.weekReport .brief .note{margin-top:14px;font-size:13px!important}
+.weekPlan>.row{margin-bottom:10px}
+.weekLine,.suggestions{display:grid;grid-template-columns:1fr 1fr;column-gap:8%;border-top:1px solid var(--rule);padding:23px 0}
+.weekLine h3,.suggestions h3{font-size:18px}
+.weekLine p,.weekLine .actionBlock p,.intro,.taskText p{font-size:15px}
+.weekLine>div:first-child h3{font:500 25px/1.2 var(--serif)}
+.fieldCounts{gap:20px;margin-top:10px;font-size:14px;color:var(--muted)}
+.fieldCounts strong{font-size:16px}
+.intro{max-width:68ch}
+.planViews{margin-top:20px}
+.planViews span{margin-left:2px}
+.emptyPlan{padding:28px 0 20px;text-align:center}
+.emptyPlan h2{font-size:24px}
+.suggestions{margin-top:16px}
+.taskRows{padding:0;list-style:none;margin:0}
+.taskRow{display:grid;grid-template-columns:minmax(200px,1fr) 196px 170px;align-items:center;gap:28px;border-bottom:1px solid var(--rule);padding:16px 16px 24px;scroll-margin:18px}
+.taskRow:focus{background:#edf2e9}
+.taskText{max-width:66ch}
+.taskText h3{margin-top:3px}
+.taskButtons{display:grid;justify-items:center;gap:2px;padding-top:12px}
+.dueWhen .status{margin-bottom:5px}
+.dueWhen label{display:block;margin-bottom:6px;color:var(--muted);font-size:14px}
+.dueWhen select{width:100%}
+.taskButtons .remove{font-size:13px;color:var(--muted)}
+.taskText .attention,.attention{color:var(--amber)}
+
+.walkthrough{display:flex;gap:8px 16px;align-items:center;background:var(--sage);padding:8px 16px;font-size:14px;color:#27483f}
+.walkthrough .link{margin-left:auto}
+.walkthrough strong{white-space:nowrap}
+@media(max-width:1200px){
+ .head{gap:0 14px}nav{gap:18px;font-size:14px}
+ .brand{font-size:26px}
+ .brief{padding:24px}
+}
+@media(max-width:1110px){
+ .head{grid-template-rows:auto auto;grid-template-columns:auto 1fr auto;gap:0 24px;padding:9px 0 0}
+ .brand{align-self:center}
+ .demo{grid-area:1/2;margin-left:auto}
+ #reset{grid-area:1/3}
+ nav{grid-area:2/1/3/-1;margin:0;justify-content:start;gap:clamp(16px,3.2vw,34px)}
+ nav button{height:50px}
+ #nav-method{margin-left:auto}
+ .reportGrid{grid-template-columns:minmax(0,1.2fr) minmax(300px,1fr)}
+ .dayTable th,.dayTable td{padding:10px 5px}
+ .focusedTray article{padding:18px}
+}
+@media(max-width:900px){
+ .reportGrid{grid-template-columns:1fr;gap:24px}
+ .reportGrid>.brief{grid-row:1}
+ .brief{padding:24px}
+ .reportTable{font-size:14px}
+ .reportTable td,.reportTable th{padding-inline:6px}
+ .taskRow{grid-template-columns:1fr 154px 150px;padding-inline:0;gap:14px}
+ .insightHead .context{font-size:14px}
+ .overviewActions .small{font-size:14px;padding-inline:10px}
+ .spotlight strong{display:block}
+ .mealResult:not(.mini) .actionBlock{padding:15px}
+ .focusedTray{gap:18px;grid-template-columns:1fr 1fr}
+}
+@media(max-width:740px){
+ .head{display:grid;grid-template-rows:auto auto auto;grid-template-columns:auto 1fr auto auto;gap:0 10px;padding:6px 0 0}
+ .brand{font-size:24px;grid-area:1/1/2/3}
+ .demo{grid-area:2/1/3/3;margin:0;font-size:11px}
+ nav{display:contents}
+ #nav-tasks{grid-area:1/3;justify-self:end;font-size:13px;height:44px;gap:4px}
+ #reset{grid-area:1/4;margin:0;width:40px;height:44px}
+ #reset svg{width:18px;height:18px}
+ #reset span{display:none}
+ #nav-method{grid-area:2/3/3/5;justify-self:end;height:44px;font-size:13px;margin:-4px 0 0}
+ #nav-week,#nav-log,#nav-people,#nav-weekly{grid-row:3;white-space:nowrap;font-size:clamp(12px,3.38vw,15px);height:46px}
+ .head{grid-template-columns:auto auto 1fr auto}
+ .head{grid-template-columns:24fr 21fr 23fr 32fr;column-gap:0}
+ #nav-tasks{grid-column:3/5;margin-right:41px}
+ #reset{justify-self:end}
+ .demo{grid-column:1/4}
+ #nav-method{grid-column:2/5}
+ .brand{white-space:nowrap}
+ .overviewActions{display:contents}
+ .overviewActions .small{background:transparent;border:0;padding:0;min-height:44px;margin-bottom:-9px;font-size:14px}
+ .walkthrough{display:grid;grid-template-columns:1fr auto;padding:8px 14px 14px;gap:0}
+ .walkthrough span{grid-column:1/-1}
+ .walkthrough .link{grid-row:1;grid-column:2}
+ .insightHead>.small{margin-top:10px}
+
+ .spotlight{display:grid;grid-template-columns:1fr auto;gap:1px 8px;font-size:14px;padding:12px 14px}
+ .spotlight>svg{display:none}
+ .spotlight div{display:contents}
+ .spotlight strong{grid-area:1/1}
+ .spotlight span{grid-area:2/1/3/-1}
+ .spotlight .link{grid-area:1/2;margin-block:-8px}
+ .focusedTray{grid-template-columns:1fr}
+ .focusedTray article{padding:16px}
+ .mealResult{padding-top:16px}
+ .mealTotal{margin-top:16px}
+ .mealTotal span{font-size:15px}
+ .fact{font-size:16px;margin:10px 0 16px}
+ .actionBlock h3,.weekLine .actionBlock h3{font-size:17px}
+ .actionFoot{margin-top:12px}
+ .actionFoot .addAction{padding-inline:12px}
+ .actionFoot span{font-size:12px}
+ .actionFoot .inPlan{font-size:14px}
+ .foot,.endNote{display:block;font-size:12px}
+ .foot span{display:block}
+ .chooser{margin-top:12px;gap:6px;flex-wrap:wrap}
+ .chooser label{font-size:14px}
+ .chooser select{min-width:76px;padding:0 10px}
+ .chooser>.link{margin-left:auto}
+ .insightHead h1{max-width:100%}
+ .chooser+.insightHead{margin-top:14px}
+ .exportTools{margin-top:14px;gap:9px}
+ .exportTools button{font-size:13px}
+ .reportGrid>div{padding-top:18px}
+ .measurePlot{height:145px;margin-left:32px;margin-bottom:56px}
+ .measureBar b,.gapCol span{font-size:11px}
+ .measureBar,.gapCol{width:78%}
+ .colLabel{font-size:12px}
+ .colLabel small{font-size:10px}
+ .ruleLine span{font-size:11px;right:calc(100% + 4px)}
+ .note{font-size:13px}
+ .portion{grid-template-columns:120px 1fr 58px;gap:7px;font-size:14px}
+ .portion strong{font-size:15px}
+ .portion small{font-size:12px}
+ .brief{padding:19px}
+ .breakdown>div{padding-block:10px}
+ .breakdown dd{font-size:17px}
+ .reportSection{margin-top:24px}
+ .records,.records tbody,.records tbody tr{display:block}
+ .records tbody tr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 14px;padding:13px 0;border-top:1px solid var(--rule);align-items:center}
+ .records thead{position:absolute;clip-path:inset(50%);width:1px;overflow:hidden}
+ .records td,.records th{border:0;padding:0}
+ .records td>span{display:block;color:var(--muted);font-size:12px}
+ .records td:nth-child(2){grid-column:2/-1;font-weight:600}
+ .records td:last-child{grid-row:3;grid-column:3}
+ .records td:last-child button{font-size:14px}
+ .dayTable{font-size:12px;margin-bottom:0;table-layout:fixed}
+ .dayTable td,.dayTable thead th,.dayTable tbody th{font-size:inherit;padding:9px 2px;line-height:1.3;overflow-wrap:anywhere}
+ .dayTable th:first-child{width:15%}.dayTable th:nth-child(3){width:25%}
+ .weekLine,.suggestions,.taskRow{display:block}
+ .suggestions{padding:0}
+ .weekLine .actionBlock,.suggestions .actionBlock{margin:16px 0 0}
+ .suggestions .actionBlock+.actionBlock{border-top:1px solid var(--rule);padding-top:16px}
+ .weekLine .actionBlock{padding:14px 16px;border-left:3px solid var(--green);background:var(--sage)}
+ .fieldCounts{gap:14px}
+ .taskRow{display:grid;grid-template-columns:1fr auto;padding:10px 0 16px;gap:12px 8px}
+ .taskText{grid-column:1/-1}
+ .taskButtons{padding:0;gap:0}
+ .taskButtons .primary,.taskButtons .small{font-size:13px;padding-inline:10px}
+ .dueWhen{align-self:start;min-width:0}
+ .dueWhen label{position:absolute;clip-path:inset(50%);width:1px}
+ .dueWhen select{width:100%;padding-inline:7px;font-size:13px}
+}
+@media(max-width:385px){
+ .head .brand{font-size:21px;gap:4px}
+ .brand svg{width:27px}
+ #nav-tasks{font-size:12px;margin-right:34px}
+ #nav-method{font-size:12px}
+ #reset{width:30px}
+ .demo{font-size:10px;gap:4px}
+ #nav-week,#nav-log,#nav-people,#nav-weekly{font-size:11.5px}
+ .brief{padding:16px}
+ .focusedTray article{padding:12px}
+ .measurePlot{margin-left:28px}
+ .colLabel small{font-size:9px}
+ .dayTable{font-size:11px}
+ .measureBar b{font-size:10px}
+ .actionFoot{gap:0 8px}
+ .records tbody tr{gap:10px 4px}
+ .mealTotal span{font-size:14px}
+ .foot{font-size:11px}
+}
+@media(max-width:385px){
+ .roster{grid-template-columns:repeat(3,1fr)}
+ .measureBar,.gapCol{width:84%}
+ .dueWhen select{padding-inline:2px;font-size:12px}
+}
+@page{size:A4;margin:12mm}
+@media print{
+ :root{font-size:11pt;background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .wrap{width:100%}
+ header,.chooser,.exportTools,.endNote .link,.actionFoot,.weekLine .link,.weekPlan .link,.noPrint,.foot{display:none!important}
+ main:before{content:"NourishCare      /      Simulated lunch records";display:block;color:var(--green);font-size:10pt;font-weight:650;margin-bottom:5mm}
+ .insightHead{margin:0 0 5mm!important}
+ .insightHead h1{font-size:26pt}
+ .reportGrid{grid-template-columns:1.18fr 1fr;gap:6mm}
+ .reportGrid>div{padding-top:12px}
+ .reportGrid h2,.reportSection h2{font-size:16pt}
+ .reportGrid .brief{padding:14px;grid-row:auto}
+ .brief h2,.brief p,.intro,.weekLine p,.weekLine .actionBlock p,.brief .note,.note,.breakdown dt,.breakdown small,.portion,.portion strong,.portion small,.fieldCounts,.fieldCounts strong{font-size:9pt!important}
+ .brief .finding,.weekReport .brief .finding{font-size:14pt!important;margin:9px 0}
+ .actionBlock h3,.weekLine h3{font-size:12pt!important}
+ .breakdown>div{padding-block:6px}
+ .breakdown dd{font-size:12pt}
+ .breakdown{margin:10px 0}
+ .portion{grid-template-columns:98px 1fr 43px;gap:6px;margin-top:9px}
+ .measurePlot{height:100px;margin-left:28px;margin-bottom:48px}
+ .measureBar b,.gapCol span,.colLabel,.colLabel small,.legend,.ruleLine span{font-size:8pt}
+ .reportTable{display:table;font-size:9pt;margin:8px 0 0}
+ .reportTable thead{display:table-header-group;position:static;clip-path:none;width:auto}
+ .reportTable tbody{display:table-row-group}
+ .reportTable tbody tr{display:table-row}
+ .reportTable td>span{display:none}
+ .reportTable thead th,.reportTable td,.reportTable th{padding:7px 5px;font-size:9pt}
+ .dayTable thead th,.dayTable td,.dayTable th{font-size:8pt;padding:3px}
+ .roster{gap:4px;grid-template-columns:repeat(4,1fr)}
+ .personTag{padding:3px;min-height:0;min-width:55px;font-size:8pt}
+ .personTag span{font-size:7pt}
+ .weekLine{display:grid;gap:5mm;padding:10px 0;break-inside:avoid}
+ .weekLine .actionBlock{padding:0;margin:0;background:none;border:0}
+ .reportSection{margin-top:16px}
+ .brief .actionBlock{margin-top:12px;padding-top:12px}
+ .endNote{margin-top:3px}
+ main{padding:0}
+ .weekPlan>.row{margin-bottom:4px}
+ .reportGrid>div{padding-top:9px}
+ .reportGrid .legend{margin-bottom:15px}
+ .weekLine{padding:7px 0}
+ .dayTable{margin-bottom:0}
+ .weekReport .measurePlot{margin-bottom:44px}
+ .weekReport .brief .note{font-size:8pt!important}
+ .reportGrid,.reportTable{break-inside:avoid}
+}

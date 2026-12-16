@@ -1,27 +1,26 @@
 # NourishCare
 
-**An offline lunch review for care homes.** A catering manager can see which trays need checking before comparing protein intake. Care staff can record how much of each item was eaten. A companion [Codex Skill](skills/nourishcare-review/SKILL.md) checks synthetic records using the same calculation engine.
+**Lunch review and follow-up for care homes.** Record the portions eaten at lunch, see the estimated protein eaten and decide what to check at the next lunch. Managers can use the weekly report to plan a handover. A companion [Codex Skill](skills/nourishcare-review/SKILL.md) checks synthetic records using the same calculation engine.
 
-[Download ZIP](https://github.com/gloriahuang612-sketch/NourishCare/archive/refs/heads/main.zip) · [Try the app](#try-the-app) · [Run the Skill](#run-the-skill) · [Methods](docs/methods.md) · [中文说明](docs/zh.md)
+[**Open live demo**](https://gloriahuang612-sketch.github.io/NourishCare/app/) · [Try a sample tray](https://gloriahuang612-sketch.github.io/NourishCare/app/#sample) · [Download ZIP](https://github.com/gloriahuang612-sketch/NourishCare/archive/refs/heads/main.zip) · [Run the Skill](#run-the-skill) · [Methods](docs/methods.md) · [中文说明](docs/zh.md)
 
 ![Weekly overview for 50 fictional residents with daily counts, coverage by dish and an actionable list of trays](docs/overview-1440.png)
 
 ## Try the app
 
-[Download the project](https://github.com/gloriahuang612-sketch/NourishCare/archive/refs/heads/main.zip), extract it and double-click `app/index.html`. The file contains the data, charts, fonts and application code. It works offline without a server, login or installation.
+[Open the live demo](https://gloriahuang612-sketch.github.io/NourishCare/app/) in a browser. It uses fictional residents and a single simulated week, 1–7 November 2026. For offline use, [download the ZIP](https://github.com/gloriahuang612-sketch/NourishCare/archive/refs/heads/main.zip), extract it and double-click `app/index.html`.
 
-1. **This week** opens on 1–7 November 2026. Select a day or main to filter the tray list. The weekly totals stay in view.
-2. **Review** R02 on 1 November. In a simulated shift, suppose half the cod was left. Choose **50%** and return to the overview. The complete count rises from 224 to 225 and both side dishes keep their original values.
-3. **Main uneaten** shows an explicit zero for the main. An unobserved portion stays blank. An uneaten main can still have a missing side.
-4. **How it’s calculated** explains the rules and includes a separate two-lunch example for R01. Compare 17 and 18 percentage points on the sensitivity map. **Reset demo** restores the original records.
+1. **Try a sample tray.** On a fresh demo, R02 has a missing cod portion on 1 November. Imagine half was left. Select **50%**. The meal summary estimates 18.79 g of the 30.74 g of protein served. Both sides were finished.
+2. **Add follow-up.** The suggestion is to ask how the cod tasted and check the next serving. Open **Follow-ups** to choose a time, mark the task done or reopen it. Under **Completed**, select an outcome.
+3. **View R02 report.** Compare seven lunches, review missing observations and check the mean share of each main eaten. Switch to any of the 50 residents.
+4. **Weekly report.** Open a resident with repeated untouched mains. Check gaps, estimated leftovers and the comparison decision. Both reports support **Download CSV** and **Print / PDF**.
+5. **How it’s calculated.** Explore the independent two-lunch example for R01. Move the sensitivity slider from 17 to 18 points. **Reset demo** restores all trays and clears follow-ups.
 
-<p>
-  <img src="docs/entry-390.png" width="245" alt="Before a simulated edit, cod is unrecorded and the two sides are complete">
-  &nbsp;&nbsp;
-  <img src="docs/saved-390.png" width="245" alt="After choosing half the cod eaten, the two side portions remain unchanged">
-</p>
+![A care worker records half the cod and sees the estimate and a suggested conversation](docs/meal-1440.png)
 
-Edits stay in the current browser tab’s session. If browser storage is unavailable, edits only last until reload. There is no cross-device sync. The screenshots show a simulated workflow.
+[Resident report](docs/resident-1440.png) · [Weekly handover](docs/weekly-1440.png) · [Mobile follow-ups](docs/follow-ups-390.png) · [Mobile entry](docs/entry-390.png) · [Mobile result](docs/saved-390.png)
+
+Edits and follow-ups stay in this tab’s session. If storage is unavailable, they last until reload. The app does not send notifications or sync across devices. Exported reports are separate local files.
 
 ## Why the comparison can wait
 
@@ -52,6 +51,7 @@ From the repository root with Python and Node on the path, run these commands. T
 ```sh
 python3 build.py
 node tests/engine.cjs
+node tests/insights.cjs
 python3 tests/skill.py
 ```
 

@@ -1,5 +1,7 @@
 const $=s=>document.querySelector(s), main=$('#main'), dialog=$('dialog');
 const paths={
+ download:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
+ print:'M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1',
  plus:'M12 4v16M4 12h16',pause:'M9 6v12M15 6v12',
  pointer:'M4 3l6 17 3-7 7-3zM14 14l6 6',
  reset:'M3 11a9 9 0 1 1 2 7M3 4v7h7',
@@ -24,7 +26,7 @@ const savedKey='nc-v2-trays-1';
 let db=NC.read(snapshot),trays=db.trays,changes=[],historyStack=[],page='week',home=false,error=25,back=null;
 let filterDate='',resident='',list=[],offset=0,gap=0,expanded=new Set(),saved='';
 function remember(){
-  try{sessionStorage.setItem(savedKey,JSON.stringify(changes))}catch{}
+  return saveSession(savedKey,changes)
 }
 function apply(key,i,v){
   if(i!==-1 && trays[key].items[i]?.value===v)return;
@@ -32,10 +34,11 @@ function apply(key,i,v){
   historyStack.push({undo,key});changes.push([key,i,v])
 }
 try{for(const args of JSON.parse(sessionStorage.getItem(savedKey)||'[]'))apply(...args)}catch{}
+readTasks();
 function report(){
   return NC.review(home?trays:trays.filter(t=>t.id==='R01'&&NC.days.indexOf(t.date)<2),!home)
 }
-let queue='incomplete',day='',dish='',returnRow=null;
+let queue='incomplete',day='',dish='',returnRow=null,exampleKey=null;
 const weekDays=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const missingItems=t=>t.items.flatMap((a,i)=>a&&a.value!==null?[]:[i?itemNames[i]:'Main']);
 const untouched=t=>t.items[0].value===0;
@@ -93,16 +96,22 @@ function trayList(){
  <thead><tr><th>Resident</th><th>Date</th><th>Main course</th><th>Main eaten</th><th>Missing items</th><th><span class="sr">Action</span></th></tr></thead>
  <tbody>${rows.slice(gap,gap+size).map(t=>{
  const missing=missingItems(t),value=t.items[0].value;
- return `<tr><th scope="row">${t.id}</th><td>${formatDay(t.date)}</td><td>${dishes[t.arm]}</td><td>${value===null?'Not recorded':pct(value)+'<span class="eatenSuffix"> eaten</span>'}</td><td class="missing ${missing.length?'':'clear'}">${missing.length?`<span>Missing </span>${missing.join(', ')}`:'Complete'}</td><td><button class="link" data-tray="${t.key}" id="gap${t.key}" aria-label="Review ${label(t)}">Review ${icon('next',16)}</button></td></tr>`
+ return `<tr><th scope="row"><button class="residentLink" data-person="${t.id}" id="who-${t.key}" aria-label="${t.id} resident report">${t.id}</button></th><td>${formatDay(t.date)}</td><td>${dishes[t.arm]}</td><td>${value===null?'Not recorded':pct(value)+'<span class="eatenSuffix"> eaten</span>'}</td><td class="missing ${missing.length?'':'clear'}">${missing.length?`<span>Missing </span>${missing.join(', ')}`:'Complete'}</td><td><button class="link" data-tray="${t.key}" id="gap${t.key}" aria-label="Review ${label(t)}">Review ${icon('next',16)}</button></td></tr>`
  }).join('')}</tbody></table>${pager(gap,size,rows.length)}`:'<p class="empty">No matching trays. Choose another list or change the filters.</p>'}`
 }
 function week(){
  const r=NC.review(trays);
+ const example=trays.find(t=>t.items[0].value===null&&t.items.slice(1).every(i=>i&&i.value!==null));
  return `<div class="overview"><div><h1>Weekly lunch overview</h1><div class="context">${icon('date',17)}1–7 Nov 2026 <span>Whole home</span> <span>${new Set(trays.map(t=>t.id)).size} residents</span></div></div>
- <button class="primary" data-page="log" id="add">${icon('plus')}Log trays</button></div>
+ <div class="overviewActions">${example?`<button class="small" id="tryExample" data-try="${example.key}">${icon('book',17)}Try a sample tray</button>`:''}<button class="primary" data-page="log" id="add">${icon('plus')}Log trays</button></div></div>
  <div class="dashboard">${dailyChart(r)}${r.allowed?compare(r):coverage(r)}</div>
  ${r.allowed?`<div class="weekBars">${bars(r,true)}</div>`:''}
+ <div class="spotlight">${icon('chat',20)}<div><strong>Shift handover</strong> <span>${handoverText()}</span></div><button class="link" id="seeHandover" data-page="weekly">View report ${icon('next',16)}</button></div>
  <section id="inbox">${trayList()}</section>`
+}
+function handoverText(){
+ const n=Insights.week(trays).repeat.length;
+ return n?plural(n,'resident')+' left a main untouched at least twice this week.':'No resident left a main untouched more than once this week.'
 }
 function updateQueue(focus,scroll=false){
  const old=scrollY;
@@ -234,23 +243,27 @@ function card(t){
  ${item(t,0)}
  <button class="sides" id="sides${t.key}" aria-expanded="${open}" aria-controls="sideBox${t.key}" data-expand>${icon(open?'up':'down',16)}Side dishes <span>${t.items.slice(1).filter(i=>i&&i.value!==null).length}/2 recorded</span></button>
  <div id="sideBox${t.key}" ${open?'':'hidden'}>${open?item(t,1)+item(t,2):''}</div>
- ${done?'':`<button class="fill" data-field="-1" id="fill${t.key}">${icon('check')}${blank?'All eaten':'Mark remaining as eaten'}</button>`}</article>`
+ ${done?'':`<button class="fill" data-field="-1" id="fill${t.key}">${icon('check')}${blank?'All eaten':'Mark remaining as eaten'}</button>`}
+ ${list.length===1?'':highlightKey===t.key?mealSummary(t,true):
+ `<div class="row miniLinks"><button class="link" id="showMeal${t.key}" data-detail="${t.key}">${done?'Meal summary':'View tray'} ${icon('next',15)}</button>${personButton(t.id,t.id+' report')}</div>`}</article>`
 }
 function logging(){
  if(!list.length)sortList();
+ const sample=list.length===1&&list[0].key===exampleKey?list[0]:null;
  const options=(arr,selected,dt=false)=>arr.map(x=>`<option value="${x}" ${selected===x?'selected':''}>${dt?date({date:x}):x}</option>`).join('');
  return `<div class="logtitle"><div><h1>Log trays</h1><p>Record the share eaten at lunch. Leave it unrecorded if you’re unsure.</p></div>
- <button id="report" class="link">${icon('back')} Back to ${returnRow?.page==='method'?'calculations':'overview'}</button></div>
+ <button id="report" class="link">${icon('back')} Back to ${reportLabel(returnRow?.page||'week')}</button></div>
  <div class="tools"><label>Date<select id="date"><option value="">All dates</option>${options(NC.days,filterDate,true)}</select></label>
  <label>Resident<select id="resident"><option value="">All residents</option>${options(NC.ids,resident)}</select></label>
  <div class="save"><span>${saved||'Session only'}</span><button id="undo" class="small" ${historyStack.length?'':'disabled'}>${icon('reset',16)}Undo</button></div></div>
+ ${sample?`<div class="walkthrough"><strong>Sample tray · ${sample.id}</strong><span>${NC.complete(sample)?'Read the meal summary. Add a follow-up or open the resident report to see the whole week.':'Imagine half of the '+short[sample.arm].toLowerCase()+' was left. Choose 50% eaten to see the meal summary.'}</span><button class="link" id="dismissTip">Dismiss</button></div>`:''}
  <div class="row listTitle"><b>${list.length} ${list.length===1?'lunch':'lunches'} · ${list.filter(t=>!NC.complete(t)).length} incomplete</b>${link('record','Recording guide')}</div>
- <div class="traygrid">${list.slice(offset,offset+6).map(card).join('')}</div>${pager(offset,6,list.length)}`
+ <div class="traygrid ${list.length===1?'focusedTray':''}">${list.slice(offset,offset+6).map(card).join('')}${list.length===1?mealSummary(list[0]):''}</div>${pager(offset,6,list.length)}`
 }
 function method(){
  const r=report(),full=r.allowed,fixed=r.fixed;
  plotReport=r;
- return `<div class="methodTop"><button id="return" class="link">${icon('back')} Back to ${back?.page==='log'?'log trays':'overview'}</button></div>
+ return `<div class="methodTop"><button id="return" class="link">${icon('back')} Back to ${reportLabel(back?.page||'week')}</button></div>
  <div class="methodHeader"><h1>How it’s calculated</h1><div class="scope" role="group" aria-label="Calculation scope">
  <button id="home" aria-pressed="${home}">Whole home<span>1–7 Nov</span></button>
  <button id="example" aria-pressed="${!home}">Worked example<span>R01 · 1–2 Nov</span></button></div></div>
@@ -280,17 +293,37 @@ function method(){
  <p>${fixed.tie?'A tie is possible at zero error.':r.first===null?'A tie is unreachable.':'The first possible tie is at about ±'+fmt(r.first*100,2)+' percentage points.'} We halve the search interval from 0 to 1 repeatedly to find the first contact. When no portion hits a limit before contact, the same bound in percentage points is 100 × |D| ÷ (${fixed.a.main} + ${fixed.b.main}), with the two estimates moving in opposite directions.</p>
  <p id="scenarioText"></p>`:''}
  <p>All comparisons use unrounded values. Displayed values may be rounded.</p></section>
+ <section><h2 id="insights" tabindex="-1">Reading the reports</h2>
+ <p>Protein eaten as a percentage is the estimated grams eaten divided by the grams served on that tray. A complete tray needs all three observations. Meal suggestions reflect the portions left, including differences between the main and sides.</p>
+ <p>A resident’s main averages include every observed main, even if a side is unknown. We call out a difference only with at least two observations of each dish. Two or more untouched mains take priority as a discussion prompt. They do not establish a preference or a health risk.</p>
+ <p>The weekly report pools complete lunches by day. The mean amount of main left uses all recorded mains, including 0%. For each, multiply the served weight by the fraction left, then average. The report never fills a gap with a zero.</p>
+ <p>Follow-ups are manual reminders in this tab. No one is notified. If an edit changes a suggestion, open Follow-ups to review it. Downloaded reports contain the current simulated records.</p></section>
  <section><h2>Limits and sources</h2><ul><li>Side dish estimates stay fixed while main portions vary.</li><li>Missing entries may be systematically different, even above the coverage threshold.</li><li>Synthetic trays cannot demonstrate health outcomes. This prototype supports discussion only.</li></ul>
  <p>UK Composition of Foods Integrated Dataset (CoFID) 2021. Contains public sector information licensed under the Open Government Licence v3.0.</p>
  <p class="urls">www.gov.uk/government/publications/composition-of-foods-integrated-dataset-cofid<br>www.nationalarchives.gov.uk/doc/open-government-licence/version/3/</p></section>
- <button class="link" id="endBack">${icon('back')} Back to ${back?.page==='log'?'log trays':'overview'}</button></div>`
+ <button class="link" id="endBack">${icon('back')} Back to ${reportLabel(back?.page||'week')}</button></div>`
+}
+function openPerson(id,focus){
+ if(page!=='people')personBack={page,focus,y:scrollY};
+ personId=id;page='people';render()
+}
+function openTray(t,focus){
+ exampleKey=focus==='tryExample'?t.key:null;
+ if(page==='log')returnRow={focus,page,y:scrollY,filterDate,resident,list,offset,prev:returnRow};
+ else returnRow={focus,page,y:scrollY};
+ filterDate=t.date;resident=t.id;personId=t.id;expanded.add(t.key);
+ sortList();page='log';render('unknown'+t.key+'-'+Math.max(0,t.items.findIndex(i=>!i||i.value===null)))
 }
 function render(focus='',position=null){
+ $('#openCount').textContent=countOpen();
+ $('#openCount').classList.toggle('busy',!!countOpen());
+ $('#nav-tasks').setAttribute('aria-label','Follow-ups, '+countOpen()+' open');
+ main.dataset.screen=page;
  document.querySelectorAll('nav button').forEach(el=>{
-   if(el.dataset.page===page){el.setAttribute('aria-current','page');document.title='NourishCare · '+el.textContent}
+   if(el.dataset.page===page){el.setAttribute('aria-current','page');document.title='NourishCare · '+(page==='tasks'?'Follow-ups':el.textContent)}
    else el.removeAttribute('aria-current')
  });
- main.innerHTML=page==='week'?week():page==='log'?logging():method();
+ main.innerHTML=({week,log:logging,method,people,weekly,tasks:taskList})[page]();
  if($('#plot'))plot()
  const el=document.getElementById(focus)||main;
  el.focus({preventScroll:true});
@@ -299,7 +332,9 @@ function render(focus='',position=null){
  else scrollTo(0,0)
 }
 function edited(text,focus){
- const pos=scrollY;saved=text;remember();render(focus,pos);
+ const pos=scrollY;
+ if(!remember()&&text.startsWith('Saved'))text='Saved until reload';
+ saved=text;render(focus,pos);
  document.activeElement.scrollIntoView({block:'nearest'});
  $('#live').textContent='';
  requestAnimationFrame(()=>$('#live').textContent=text)
@@ -318,27 +353,50 @@ document.addEventListener('click',e=>{
  if(id==='clear'){day=dish='';gap=0;updateQueue('day');return}
  if(a.jump){const target=document.getElementById(a.jump);target.focus({preventScroll:true});target.scrollIntoView();return}
  if('example'in a){home=false;render('example',0);return}
+ if(handleFollowUp(el))return;
+ if(a.try){openTray(trays[+a.try],id);return}
+ if(id==='dismissTip'){exampleKey=null;render('unknown'+list[0].key+'-0',scrollY);return}
+ if(a.person){openPerson(a.person,id);return}
+ if(a.move){
+   personId=NC.ids[NC.ids.indexOf(personId)+Number(a.move)]||personId;
+   render(personId===NC.ids[0]||personId===NC.ids[NC.ids.length-1]?'personId':id,scrollY);
+   $('#live').textContent='Resident '+personId;return
+ }
+ if(id==='peopleReturn'){
+   const prev=personBack;page=prev.page;personBack=null;render(prev.focus,prev.y);return
+ }
+ if(id==='reviewGaps'){queue='incomplete';day=dish='';gap=0;page='week';render();updateQueue('review',true);return}
+ if(id==='csv'){downloadReport();return}
+ if(id==='print'){window.print();return}
+ if('detail'in a){openTray(trays[+a.detail],id);return}
  if(a.page){
    if(a.page==='method'){openMethod(el,'');return}
-   returnRow=null;page=a.page;if(page==='log'){resident=filterDate='';sortList()}
+   if(a.page==='people')personBack=null;
+   if(a.page==='tasks')taskView='open';
+   returnRow=null;page=a.page;if(page==='log'){resident=filterDate='';highlightKey=exampleKey=null;sortList()}
    render();return
  }
  if(id==='return'||id==='endBack'){page=back?.page||'week';render(back?.focus,back?.y||0);return}
  if(a.method){openMethod(el,a.method);return}
  if(id==='home'||id==='example'){home=id==='home';render(id,scrollY);return}
  if(id==='report'){
+   if(returnRow?.focus==='tryExample'){returnRow=null;page='week';render('tryExample');return}
    if(returnRow?.page==='method'){page='method';home=false;render('example',0)}
+   else if(['people','tasks'].includes(returnRow?.page)){page=returnRow.page;render(returnRow.focus,returnRow.y)}
+   else if(returnRow?.page==='log'){
+     const prev=returnRow;({filterDate,resident,list,offset}=prev);returnRow=prev.prev;
+     render(prev.focus,prev.y);return
+   }
    else{page='week';render();if(returnRow)updateQueue(returnRow.focus,true)}
    returnRow=null;return
  }
  if('error'in a){error=+a.error;$('#bound').value=error;plot();return}
  if('step'in a){if(page==='log')offset+=+a.step;else {gap+=+a.step;updateQueue('review',true);return}render();return}
  if('tray'in a){
-   returnRow={focus:id,page};const t=trays[+a.tray];filterDate=t.date;resident=t.id;expanded.add(t.key);
-   sortList();page='log';render('unknown'+t.key+'-'+Math.max(0,t.items.findIndex(i=>!i||i.value===null)));return
+   openTray(trays[+a.tray],id);return
  }
  if(id==='undo'&&historyStack.length){
-   const last=historyStack.pop();last.undo();changes.pop();
+   const last=historyStack.pop();last.undo();changes.pop();highlightKey=null;
    if(!list.slice(offset,offset+6).includes(trays[last.key])){
      filterDate=trays[last.key].date;resident=trays[last.key].id;sortList()
    }
@@ -349,19 +407,45 @@ document.addEventListener('click',e=>{
  if('expand'in a){expanded.has(k)?expanded.delete(k):expanded.add(k);render(id,scrollY);return}
  if('field'in a){
    apply(k,+a.field,a.v===''||a.v===undefined?null:+a.v);
-   edited('Saved for this session',+a.field===-1?'sides'+k:id)
+   highlightKey=k;personId=trays[k].id;
+   edited('Saved for this session',+a.field===-1?'sides'+k:id);
+   const result=$('#summary'+k),m=Insights.meal(trays[k]);
+   if(result&&m.eaten!==null){
+     const message=weight(m.eaten)+' protein eaten. '+mealAdvice(trays[k],m).detail;
+     requestAnimationFrame(()=>{
+       $('#live').textContent=saved+'. '+message;
+       const action=result.querySelector('.actionFoot');
+       if(action&&action.getBoundingClientRect().bottom>innerHeight-10){
+         const y=Math.min(action.getBoundingClientRect().bottom-innerHeight+14,
+           Math.max(0,result.getBoundingClientRect().top-16));
+         if(y>0)scrollBy(0,y);
+       }
+     });
+   }
  }
 });
 main.addEventListener('input',e=>{if(e.target.id==='bound'){error=+e.target.value;plot()}});
 main.addEventListener('change',e=>{
  if(e.target.tagName!=='SELECT')return;
+ if(e.target.id==='personId'){personId=e.target.value;render('personId',scrollY);$('#live').textContent='Resident '+personId;return}
+ if(e.target.dataset.outcome){
+   const task=tasks.find(t=>t.key===e.target.dataset.outcome);task.outcome=+e.target.value;
+   refreshTaskUI(e.target.id,task.outcome?'Outcome recorded.':'Outcome cleared.',true);return
+ }
+ if(e.target.dataset.when){
+   const t=tasks.find(v=>v.key===e.target.dataset.when);t.due=+e.target.value;
+   refreshTaskUI(e.target.id,'Follow-up moved to '+times[t.due],true);return
+ }
  if(page==='week'){day=$('#day').value;dish=$('#dish').value;gap=0;updateQueue(e.target.id);return}
- filterDate=$('#date').value;resident=$('#resident').value;sortList();render(e.target.id,scrollY)
+ filterDate=$('#date').value;resident=$('#resident').value;highlightKey=exampleKey=null;if(resident)personId=resident;sortList();render(e.target.id,scrollY)
 });
 dialog.addEventListener('close',()=>{
  if(dialog.returnValue!=='reset')return;
  dialog.returnValue='';db=NC.read(snapshot);trays=db.trays;changes=[];historyStack=[];remember();list=[];expanded.clear();
+ tasks=[];saveSession(tasksKey,tasks);taskView='open';personId='R02';personBack=null;highlightKey=exampleKey=null;
  home=false;page='week';back=null;queue='incomplete';returnRow=null;day=dish='';gap=offset=0;error=25;saved=filterDate=resident='';render();$('#live').textContent='Demo reset'
 });
 document.querySelectorAll('nav button').forEach(el=>el.id='nav-'+el.dataset.page);
-render()
+render();
+// A shareable demonstration starts on a real gap, without writing an observation.
+if(location.hash==='#sample'&&$('#tryExample'))$('#tryExample').click();

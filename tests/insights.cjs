@@ -1,0 +1,67 @@
+'use strict';
+const assert=require('node:assert/strict'), {execFileSync}=require('node:child_process');
+const engine=require('../src/engine'),summary=require('../src/insights');
+process.chdir(__dirname+'/..');
+const snapshot=JSON.parse(execFileSync('python3',['-B','-c','import build; print(build.snapshot())'],{maxBuffer:3e6}));
+const ts=engine.read(snapshot).trays,forId=id=>ts.filter(t=>t.id===id),r02=forId('R02'),tray=r02[0];
+const near=(a,b)=>assert(Math.abs(a-b)<1e-9,a+' differs from '+b);
+const start=JSON.stringify(ts);
+const w=summary.week(ts);
+assert.deepEqual([w.complete,w.total,w.missing,w.mainCount,w.zeros,w.repeat.length],[224,350,126,308,52,16]);
+assert.deepEqual(w.gaps,[42,56,47]);
+assert.equal(w.comparison.allowed,false);assert.equal(w.comparison.groups,undefined);
+near(w.leftover,12025/308);
+assert.equal(w.days.reduce((a,d)=>a+d.zeros,0),52);
+assert.equal(w.days.reduce((a,d)=>a+d.complete,0),224);
+assert.equal(summary.meal(tray).eaten,null);
+assert.equal(summary.meal(tray).share,null);
+assert.deepEqual(summary.meal(tray).missing,[0]);
+assert.equal(summary.meal(r02[2]).eaten,null);
+assert.equal(summary.resident(r02).zeros,1);
+assert.equal(summary.resident(forId('R03')).kind,'repeat');
+console.log('PASS coverage, repeated untouched mains, overlapping gaps and mean leftovers');
+const undo=engine.edit(tray,0,.5);
+const m=summary.meal(tray);
+near(m.eaten,18.79);near(m.served,30.74);near(m.share,18.79/30.74);
+assert.equal(m.kind,'partial');
+const p=summary.resident(r02);
+assert.equal(p.kind,'cod');
+assert.equal(p.complete,6);assert.equal(p.mainCount,7);near(p.eaten,173.8/6);
+assert.deepEqual(p.portions.map(a=>[a.seen,a.average]),[[3,1],[4,.5]]);
+assert.equal(summary.week(ts).complete,225);
+undo();assert.equal(start,JSON.stringify(ts));
+console.log('PASS R02 meal, per-item observations, complete-tray means, edits and undo');
+const blank=structuredClone(ts);
+for(const t of blank)for(const i of t.items)i.value=null;
+const empty=summary.week(blank);
+assert.equal(empty.eaten,null);assert.equal(empty.leftover,null);assert.equal(empty.mainCount,0);
+assert.equal(empty.zeros,0);assert.equal(empty.repeat.length,0);
+assert(empty.days.every(d=>d.eaten===null));
+assert.equal(summary.resident(blank.slice(0,1)).portions[0].average,null);
+for(const t of blank)for(const i of t.items)i.value=0;
+const zero=summary.week(blank);
+assert.equal(zero.eaten,0);assert.equal(zero.zeros,350);assert.equal(zero.repeat.length,50);
+assert.equal(zero.leftover,100);assert.equal(zero.comparison.allowed,true);assert.equal(zero.comparison.fixed.tie,true);
+assert.equal(summary.meal(blank[0]).share,0);
+assert.equal(summary.meal(blank[0]).kind,'untouched');
+engine.edit(blank[0],0,1);assert.equal(summary.meal(blank[0]).kind,'sides');
+engine.edit(blank[0],1,1);engine.edit(blank[0],2,1);assert.equal(summary.meal(blank[0]).kind,'all');
+blank[0].items[2]=null;assert.equal(summary.meal(blank[0]).eaten,null);
+assert.equal(summary.meal(blank[0]).served,null);
+console.log('PASS all unknown, all zero, zero sides, all eaten and missing source side');
+for(const id of engine.ids){
+ const rows=forId(id),s=summary.resident(rows);
+ assert.equal(s.total,7);
+ assert.equal(s.complete,rows.filter(engine.complete).length);
+ assert.equal(s.zeros,rows.filter(t=>t.items[0].value===0).length);
+ assert.equal(s.portions.reduce((a,d)=>a+d.seen,0),s.mainCount);
+ for(const t of rows){
+   const d=summary.meal(t);
+   if(!engine.complete(t)){assert.equal(d.eaten,null);continue}
+   const items=t.items;
+   near(d.eaten,items.reduce((sum,i)=>sum+Number(snapshot.foods.find(f=>f[0]===i.code)[2])*i.grams*i.value/100,0));
+   assert(d.share>=0&&d.share<=1);
+ }
+}
+assert.equal(start,JSON.stringify(ts));
+console.log('PASS all 350 tray estimates independently checked, 50 resident reports, no mutation');

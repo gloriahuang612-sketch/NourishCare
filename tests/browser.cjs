@@ -131,11 +131,19 @@ for(const width of [1440,390,320,768,820,1024,1280]){
      if(dish==='Chicken')assert.equal(await count('.barLine'),0)
    }
    assert.equal(await count('#plot'),0);assert.equal(await count('.barLine'),4);
+   await click('#nav-weekly');
+   assert.match(await text('.weekPlan'),/Protein comparison · (Fragile|Robust)/);
+   assert.match(await text('.weekPlan'),/Estimated protein eaten per complete lunch/);
+   assert.equal(await count('#plot'),0);
+   assert(await p.evaluate(()=>csvRows().some(row=>row.includes('Mean estimated eaten (g)'))));
+   await click('#nav-week');
    await click('#go-protein');assert.match(await text('#main'),/123 complete trays/);
    await click('#return');await click('#go-analysis');assert.equal(await count('#plot'),1);
    assert.equal(await p.locator('#home').getAttribute('aria-pressed'),'true');
    await click('#return');assert.equal(await p.evaluate(()=>document.activeElement.id),'go-analysis');
    await click('#nav-log');await click('#undo');await click('#report');assert.equal(await count('.barLine'),0);
+   await click('#nav-weekly');assert.match(await text('.weekPlan'),/On hold/);
+   assert(!await p.evaluate(()=>csvRows().some(row=>row.includes('Mean estimated eaten (g)'))));
    log('PASS weekly comparison enabled only after both groups reach 123/175 (disposable test edits)');
  }
  log('PASS '+width+' px · all views within viewport width');await ctx.close()

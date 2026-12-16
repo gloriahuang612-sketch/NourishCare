@@ -31,6 +31,16 @@ For R01, the chicken lunch supplied 38.84 g of protein and the cod lunch supplie
 
 The bounds are hypothetical and do not provide a confidence interval. Meeting the coverage rule cannot rule out missingness bias. This prototype cannot establish health outcomes.
 
+## Meal, resident and weekly reports
+
+The [report functions](../src/insights.js) read the trays parsed by the original engine. No result from the test fixtures is read by the site.
+
+- **Meal.** Estimate the protein consumed for a complete tray only. Divide by protein served on that tray for the percentage. A missing portion prompts verification. An untouched main, partly eaten main, sides left or fully eaten meal each lead to a different discussion prompt.
+- **Resident.** Show one week of lunches. Each main’s mean share eaten uses every recorded fraction for that main, including an explicit zero even if a side is missing. Each bar for protein requires a complete tray. The resident report highlights a difference in observed shares only with at least two observations of each dish. Repeated untouched mains take priority. These rules are descriptive prompts and cannot show why someone left food.
+- **Weekly.** Pool complete trays across the home by day for the mean grams of protein served and eaten. Each day shows its own denominator. Estimate grams of main left as served grams × (1 − recorded fraction), averaged over recorded mains. This excludes sides and unknown main fractions. Do not infer total kitchen waste from this sample.
+- **Handover.** A resident with two or more explicitly untouched mains appears in the review list. This is an operational choice with no diagnostic meaning. Weekly chicken and cod protein estimates and their comparison remain withheld until both coverage checks pass. The CSV uses the same decision.
+- **Follow-ups.** Each source has at most one task. Staff choose a time and optionally record a predefined outcome. If edits change the underlying suggestion, the list requests review. The list sends no reminders and accepts no free text. Reloading a tab with session storage available keeps the entries. Reset restores the baseline and clears the list.
+
 ## Reproducibility
 
 The [JavaScript engine](../src/engine.js) is the source of truth. The build copies it byte for byte into the Skill, alongside the derived menu and one row per scheduled lunch. The app reads the original data, and the Skill reads a rectangular schedule. Both call the same review and sensitivity functions. The independent [Python reference](../verify.py) and [expected values](../expected.json) are test fixtures only.

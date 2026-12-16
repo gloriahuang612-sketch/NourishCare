@@ -68,8 +68,8 @@ def build_html(raw):
         encoded = base64.b64encode(font.read_bytes()).decode('ascii')
         fonts.append(f"@font-face{{font-family:'{name}';font-style:{style};font-weight:300 800;"
                      f"src:url(data:font/woff2;base64,{encoded}) format('woff2')}}")
-    html = load('shell.html').replace('/*CSS*/', ''.join(fonts) + load('style.css'))
-    html = html.replace('/*JS*/', load('engine.js')+'\nconst snapshot='+raw+';\n'+load('ui.js'))
+    html = load('shell.html').replace('/*CSS*/', ''.join(fonts) + load('style.css')+'\n'+load('reports.css'))
+    html = html.replace('/*JS*/', load('engine.js')+'\nconst snapshot='+raw+';\n'+load('insights.js')+'\n'+load('reports.js')+'\n'+load('ui.js'))
     notices = '\n'.join(f.read_text(encoding='utf-8').replace('--','—')
                         for f in sorted((SRC / 'fonts').glob('*.txt')))
     html = html.replace('<!--OFL-->', '<!--\n'+notices+'\n-->')

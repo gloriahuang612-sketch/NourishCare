@@ -4,7 +4,17 @@
 
 NourishCare 是使用模拟餐盘记录的离线原型。管理者可以在周会前检查记录完整度，护工可以逐项记录摄入比例。网页和配套的 Codex Skill 共用一个计算引擎。
 
-## 打开网页
+## 在线体验
+
+[打开首页](https://gloriahuang612-sketch.github.io/NourishCare/app/) · [直接试填一份餐盘](https://gloriahuang612-sketch.github.io/NourishCare/app/#sample)
+
+1. 初次使用时，点击 **Try a sample tray**，在 R02 的鳕鱼一栏选择 50%。这是模拟情景，只有确实观察到时才填写。系统立即计算本餐估算摄入蛋白质 18.79 克，约占供应量的 61.1%。
+2. 点击 **Add follow-up**，进入 **Follow-ups** 选择本班、下次午餐或周会。点 **Mark done** 后，可到 **Completed** 选择处理结果，也可以重开事项。
+3. 从 **Residents** 选择一位模拟住户。每日估算需要主菜和两份配菜的记录全部完整。主菜平均食用比例仅使用已观察的主菜，例如配菜缺失时也会保留主菜的 0%。
+4. **Weekly report** 列出一周内至少两次主菜未动的住户，方便交班。点击住户编号进入个人报告。两种报告均可下载 CSV 或打印为 PDF。
+5. 所有建议由可核查的条件生成。跟进事项只在当前标签页保留，不会通知其他人。点击 **Reset demo** 会还原餐盘并清空跟进。重新开始后可复现上述示例。
+
+## 离线打开网页
 
 [下载项目 ZIP](https://github.com/gloriahuang612-sketch/NourishCare/archive/refs/heads/main.zip)，解压后双击 `app/index.html`。不需要服务器、账号或联网。
 
