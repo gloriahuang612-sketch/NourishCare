@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.csv -text whitespace=cr-at-eol
+*.woff2 binary
+*.png binary
+app/index.html linguist-generated=true
+skills/nourishcare-review/assets/* linguist-generated=true
+skills/nourishcare-review/scripts/engine.js linguist-generated=true

@@ -1,0 +1,4 @@
+interface:
+  display_name: "NourishCare Review"
+  short_description: "Check synthetic lunch records and test protein rankings"
+  default_prompt: "Use $nourishcare-review to check whether the simulated week supports a protein comparison and identify which records need checking."

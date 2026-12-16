@@ -1,0 +1,14 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+node_modules/
+evidence/
+.env
+.env.*
+*.log
+*.zip
+*.csv
+!data/foods.csv
+!data/synthetic.csv
+!skills/nourishcare-review/assets/lunches.csv
+local/
