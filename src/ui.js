@@ -175,15 +175,15 @@ function plot(){
    if(!pos)return '';
    const [u,v]=pos,corner=d<0?'M-55 0H0V-55H-55Z':'M55 0H0V55H55Z';
    const left=delta*10+56*m,right=delta*10-56*m;
-   return `<g aria-hidden="true"><path d="M${cx} ${cy}L${u} ${v}" stroke="#52665e" stroke-dasharray="3 3"/>
-   <circle cx="${cx}" cy="${cy}" r="8" fill="none" stroke="#52665e"/>
+   return `<g aria-hidden="true"><path d="M${cx} ${cy}L${u} ${v}" stroke="var(--muted)" stroke-dasharray="3 3"/>
+   <circle cx="${cx}" cy="${cy}" r="8" fill="none" stroke="var(--muted)"/>
    <g transform="translate(${u} ${v})">
     <clipPath id="lens"><circle r="49"/></clipPath>
-    <g clip-path="url(#lens)"><rect x="-54" y="-54" width="108" height="108" fill="#f7ebdc"/>
-    <path d="M-56 -150H56V${right}L-56 ${left}Z" fill="#dbece4"/>
-    <path d="${corner}" fill="#ffcc6b" opacity=".2"/><path d="${corner}" fill="url(#stripe)" stroke="#975410" stroke-width="2"/>
-    <path d="M-56 ${left}L56 ${right}" stroke="#233f37" stroke-width="2.5"/></g>
-    <circle r="50" fill="none" stroke="#fffefa" stroke-width="5"/><circle r="52" stroke="#52665e" fill="none"/>
+    <g clip-path="url(#lens)"><rect x="-54" y="-54" width="108" height="108" fill="var(--hold-bg)"/>
+    <path d="M-56 -150H56V${right}L-56 ${left}Z" fill="var(--mint)"/>
+    <path d="${corner}" fill="var(--hatch)" opacity=".2"/><path d="${corner}" fill="url(#stripe)" stroke="var(--hold)" stroke-width="2"/>
+    <path d="M-56 ${left}L56 ${right}" stroke="var(--ink)" stroke-width="2.5"/></g>
+    <circle r="50" fill="none" stroke="var(--card)" stroke-width="5"/><circle r="52" stroke="var(--muted)" fill="none"/>
     <text y="70" style="font-weight:650">10× detail</text>
    </g></g>`
  }
@@ -192,20 +192,20 @@ function plot(){
  const tag=pct(x)+' · '+pct(y);
  const w=tag.length*8+11;
  $('#plot').innerHTML=`<svg viewBox="0 0 435 410" aria-label="${description}" role="img">
- <defs><pattern id="stripe" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M-1 1L1 -1M0 8L8 0M7 9L9 7" stroke="#9e5c13" stroke-opacity=".42" stroke-width="1.3"/></pattern></defs>
- <rect x="68" y="14" width="340" height="340" fill="#f7ebdc"/>
- <polygon points="68,14 ${coords(end,1)} ${coords(end,NC.clip(L(end)))} ${coords(start,NC.clip(L(start)))} 68,354" fill="#dbece4"/>
- ${ticks.map(t=>`<path d="M68 ${Y(t)}h340M${X(t)} 14v340" stroke="#294b41" opacity=".17" stroke-dasharray="${t===0||t===1?'0':'3 4'}"/>
+ <defs><pattern id="stripe" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M-1 1L1 -1M0 8L8 0M7 9L9 7" stroke="var(--hold)" stroke-opacity=".42" stroke-width="1.3"/></pattern></defs>
+ <rect x="68" y="14" width="340" height="340" fill="var(--hold-bg)"/>
+ <polygon points="68,14 ${coords(end,1)} ${coords(end,NC.clip(L(end)))} ${coords(start,NC.clip(L(start)))} 68,354" fill="var(--mint)"/>
+ ${ticks.map(t=>`<path d="M68 ${Y(t)}h340M${X(t)} 14v340" stroke="var(--green)" opacity=".17" stroke-dasharray="${t===0||t===1?'0':'3 4'}"/>
  <text x="${X(t)}" y="376">${100*t}%</text><text style="text-anchor:end" x="59" y="${Y(t)+5}">${100*t}%</text>`).join('')}
- <path d="M68 14V354H408" fill="none" stroke="#52665e"/>
+ <path d="M68 14V354H408" fill="none" stroke="var(--muted)"/>
  <text class="axis" x="238" y="403">Chicken eaten</text><text class="axis" transform="translate(14 184) rotate(-90)">Cod eaten</text>
- <rect x="${X(xl)}" y="${Y(yh)}" width="${340*(xh-xl)}" height="${340*(yh-yl)}" fill="#ffcc6b" opacity=".2"/>
- <rect x="${X(xl)}" y="${Y(yh)}" width="${340*(xh-xl)}" height="${340*(yh-yl)}" fill="url(#stripe)" stroke="#975410" stroke-width="1.8"/>
- <path d="M${coords(start,NC.clip(L(start)))}L${coords(end,NC.clip(L(end)))}" stroke="#233f37" stroke-width="2.4"/>
- <path d="M68 ${Y(y)}H${X(x)}V354" stroke="#234b40" stroke-dasharray="4 4" opacity=".8" fill="none"/>
+ <rect x="${X(xl)}" y="${Y(yh)}" width="${340*(xh-xl)}" height="${340*(yh-yl)}" fill="var(--hatch)" opacity=".2"/>
+ <rect x="${X(xl)}" y="${Y(yh)}" width="${340*(xh-xl)}" height="${340*(yh-yl)}" fill="url(#stripe)" stroke="var(--hold)" stroke-width="1.8"/>
+ <path d="M${coords(start,NC.clip(L(start)))}L${coords(end,NC.clip(L(end)))}" stroke="var(--ink)" stroke-width="2.4"/>
+ <path d="M68 ${Y(y)}H${X(x)}V354" stroke="var(--green)" stroke-dasharray="4 4" opacity=".8" fill="none"/>
  ${region(.18,.91,'Cod',x,y)}${region(.79,.16,'Chicken',x,y)}
- <circle cx="${X(x)}" cy="${Y(y)}" r="12" fill="#155c4a" opacity=".2"/><circle cx="${X(x)}" cy="${Y(y)}" r="7" stroke="white" stroke-width="2.5" fill="#143d34"/>
- <g transform="translate(${X(x)+marker*(11+w/2)} ${py})"><rect x="${-w/2}" y="-14" width="${w}" height="28" rx="5" fill="#173c34"/><text style="fill:white;font-weight:600" y="5">${tag}</text></g>
+ <circle cx="${X(x)}" cy="${Y(y)}" r="12" fill="var(--green)" opacity=".2"/><circle cx="${X(x)}" cy="${Y(y)}" r="7" stroke="white" stroke-width="2.5" fill="var(--deep)"/>
+ <g transform="translate(${X(x)+marker*(11+w/2)} ${py})"><rect x="${-w/2}" y="-14" width="${w}" height="28" rx="5" fill="var(--ink)"/><text style="fill:white;font-weight:600" y="5">${tag}</text></g>
  ${inset()}</svg>`;
  $('#read').textContent='±'+error+' percentage points';
  $('#bound').setAttribute('aria-valuetext',$('#read').textContent);
@@ -220,7 +220,7 @@ function plot(){
 function region(u,v,txt,x,y){
  const side=txt==='Cod';
  if(Math.abs(y-v)<.14&&Math.abs(x-u)<.46)v+=side?-.25:.23;
- return `<text class="region" x="${68+340*u}" y="${354-340*v}" style="fill:${side?'#155443':'#824614'}">${txt} higher</text>`
+ return `<text class="region" x="${68+340*u}" y="${354-340*v}" style="fill:${side?'var(--deep)':'var(--hold)'}">${txt} higher</text>`
 }
 function pager(from,size,len){
  return len<=size?'':`<div class="row pager"><button class="small" data-step="${-size}" ${!from?'disabled':''}>${icon('back')} Previous</button>${from+1}–${Math.min(len,from+size)} of ${len}<button class="small" data-step="${size}" ${from+size>=len?'disabled':''}>Next ${icon('next')}</button></div>`

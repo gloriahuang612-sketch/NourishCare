@@ -13,12 +13,12 @@ nav button{white-space:nowrap}
 .foot,.endNote,.exportTools,.overviewActions,.actionFoot,.spotlight,.chooser,.movePair,.resultLinks,.measurePlot,.fieldCounts,.taskButtons,.roster,.missingLine{display:flex;align-items:center;gap:12px}
 .foot,.endNote{justify-content:space-between;font-size:13px;color:var(--muted);border-top:1px solid var(--rule);padding-block:16px}
 .foot{margin-top:12px}
-.spotlight{font-size:15px;background:var(--sage);padding:7px 22px;border-block:1px solid #cbded2;margin-top:20px;color:#264e42;border-radius:6px}
+.spotlight{font-size:15px;background:var(--sage);padding:7px 22px;border:1px solid var(--soft-rule);margin-top:20px;color:var(--secondary);border-radius:6px}
 .spotlight strong{margin-right:12px}
 .spotlight .link{margin-left:auto}
 .spotlight svg{color:var(--green)}
 .overview .small{color:var(--green);font-size:15px}
-.residentLink{color:var(--green);min-width:44px;justify-content:start;font-weight:700;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#9ab9aa}
+.residentLink{color:var(--green);min-width:44px;justify-content:start;font-weight:700;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--control)}
 .residentLink:hover{ text-decoration-color:currentColor }
 .focusedTray{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,66px)}
 .focusedTray article{padding:24px 28px}
@@ -28,17 +28,17 @@ nav button{white-space:nowrap}
 .mealTotal{display:flex;align-items:baseline;gap:12px;margin-top:24px;flex-wrap:wrap;line-height:1}
 .mealTotal strong{font-size:clamp(36px,3.4vw,52px);letter-spacing:-.04em;font-weight:550;color:var(--green)}
 .mealTotal span{font-size:17px}
-.amountLine{overflow:hidden;background:#dbe2d9;height:10px;border-radius:3px}
+.amountLine{overflow:hidden;background:var(--track);height:10px;border-radius:3px}
 .amountLine span{height:100%;display:block;background:var(--green);border-radius:2px}
 .mealResult .amountLine{margin:15px 0 7px}
 .metricCaption strong,.metricCaption b{font-weight:600;color:var(--green)}
 .metricCaption strong{font-size:17px}
-.missingLine{padding:18px 0 0;color:var(--amber);font-weight:600}
+.missingLine{padding:18px 0 0;color:var(--hold);font-weight:600}
 .fact{margin:16px 0 22px;font-size:17px}
 .actionBlock h3,.taskRow h3,.weekLine h3{font-size:18px;line-height:1.3;font-weight:650;letter-spacing:-.015em}
 .actionBlock p,.weekLine p,.taskText p{margin-top:6px;line-height:1.5;text-wrap:pretty}
 .mealResult:not(.mini) .actionBlock{padding:21px 24px;background:var(--sage);border-left:3px solid var(--green)}
-.actionBlock p{font-size:15px;color:#314f45}
+.actionBlock p{font-size:15px;color:var(--secondary)}
 .actionFoot{margin-top:16px;flex-wrap:wrap;gap:6px 14px}
 .actionFoot>span{font-size:13px}
 .addAction{background:var(--green);color:white;border-color:var(--green)}
@@ -69,21 +69,21 @@ main[data-screen=log]:has(.focusedTray){max-width:1072px}
 .chooser+.insightHead{margin-top:26px}
 .insightHead{margin-bottom:28px}
 .reportGrid{display:grid;grid-template-columns:minmax(0,1.38fr) minmax(360px,1fr);gap:clamp(26px,4vw,60px);align-items:start}
-.reportGrid>div{padding-top:22px;border-top:1px solid #99b1a5}
+.reportGrid>div{padding-top:22px;border-top:1px solid var(--rule)}
 .proteinPlot h2{margin-bottom:12px}
 .proteinPlot .legend{margin-bottom:39px}
 .measurePlot{margin:0 0 62px 46px;gap:0;position:relative;height:165px}
 .ruleLine{position:absolute;width:100%;border-top:1px solid var(--rule);font-size:12px;color:var(--muted)}
 .ruleLine span{position:absolute;right:calc(100% + 8px);top:-9px;white-space:nowrap}
 .measureCol{flex:1;height:100%;position:relative;display:flex;align-items:flex-end;justify-content:center}
-.measureBar,.gapCol{position:relative;width:56%;max-width:52px;border:1px solid #598579;background:#f0f4ec;border-radius:3px 3px 0 0;display:flex;align-items:end;justify-content:center}
+.measureBar,.gapCol{position:relative;width:56%;max-width:52px;border:1px solid #649d8b;background:var(--sage);border-radius:3px 3px 0 0;display:flex;align-items:end;justify-content:center}
 .measureBar i{display:flex;justify-content:center;position:relative;background:var(--green);width:100%;font-style:normal}
 .measureBar i b{bottom:auto;top:4px;color:white;line-height:1.1}
 .measureBar i b.above{bottom:calc(100% + 4px);top:auto;color:var(--green)}
 .measureBar b,.gapCol span{position:absolute;bottom:calc(100% + 4px);font-size:13px;color:var(--green);font-weight:650}
-.unseen{background:repeating-linear-gradient(135deg,#f4e8ce 0 4px,#bd9659 4px 5px)}
+.unseen{background:repeating-linear-gradient(135deg,var(--hold-bg) 0 4px,var(--hatch) 4px 5px)}
 .gapCol{height:7%;border:0}
-.gapCol span{color:var(--amber)}
+.gapCol span{color:var(--hold)}
 .colLabel{position:absolute;top:calc(100% + 6px);text-align:center;font-size:13px;font-weight:600}
 .colLabel small{display:block;color:var(--muted);font-size:12px;font-weight:450}
 .portions{border-top:1px solid var(--rule);padding:23px 0 0;margin-top:22px}
@@ -92,21 +92,21 @@ main[data-screen=log]:has(.focusedTray){max-width:1072px}
 .portion b{font-weight:600}
 .portion small,.breakdown small{display:block;font-size:13px}
 .portion strong{text-align:right;font-size:18px;color:var(--green)}
-.brief{background:#e7efe6;padding:26px 30px;border-radius:10px}
+.brief{background:var(--sage);padding:26px 30px;border-radius:10px}
 .brief h2{font-family:inherit;letter-spacing:0;font-size:15px;color:var(--green);font-weight:650}
 .finding{font:500 clamp(27px,2.15vw,32px)/1.14 var(--serif);text-wrap:pretty;letter-spacing:-.025em;margin:16px 0}
-.brief .actionBlock{border-top:1px solid #bed1c3;padding-top:18px;margin-top:20px}
+.brief .actionBlock{border-top:1px solid var(--soft-rule);padding-top:18px;margin-top:20px}
 .breakdown{margin:22px 0 10px}
-.breakdown>div{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #c6d6ca;padding-block:13px;font-size:15px}
+.breakdown>div{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--soft-rule);padding-block:13px;font-size:15px}
 .breakdown dd{margin:0 0 0 10px;font-size:20px;color:var(--green);font-weight:650}
-.brief .note{color:#425e52;font-size:13px}
+.brief .note{color:var(--muted);font-size:13px}
 .reportSection{margin-top:36px}
 .reportTable{width:100%;text-align:left;border-collapse:collapse;font-size:15px;margin:16px 0 25px}
 .reportTable td,.reportTable th{padding:4px 12px;border-bottom:1px solid var(--rule)}
-.reportTable thead th{background:#e9ece4;color:#42564f;font-size:13px;padding-block:11px;font-weight:600}
+.reportTable thead th{background:var(--subtle);color:var(--secondary);font-size:13px;padding-block:11px;font-weight:600}
 .reportTable td>span{display:none}
 .reportTable td:last-child{text-align:right}
-.reportTable tbody tr:hover{background:var(--card)}
+.reportTable tbody tr:hover{background:var(--subtle)}
 .endNote{border:0;padding:0}
 .dayTable{font-size:14px;margin-top:20px}
 .dayTable td,.dayTable th{padding:10px 8px}
@@ -114,7 +114,7 @@ main[data-screen=log]:has(.focusedTray){max-width:1072px}
 .dayTable th:last-child{text-align:right}
 .weekReport .brief>p:not(.finding){font-size:14px}
 .roster{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:14px}
-.personTag{font-size:14px;color:var(--green);min-width:0;padding-inline:4px;gap:5px;background:#fffefa;border:1px solid #a8c2b3;border-radius:5px}
+.personTag{font-size:14px;color:var(--green);min-width:0;padding-inline:4px;gap:5px;background:var(--card);border:1px solid var(--control);border-radius:5px}
 .personTag span{font-size:12px;color:var(--muted)}
 .personTag:hover{border-color:var(--green)}
 .weekReport .brief .note{margin-top:14px;font-size:13px!important}
@@ -133,7 +133,7 @@ main[data-screen=log]:has(.focusedTray){max-width:1072px}
 .suggestions{margin-top:16px}
 .taskRows{padding:0;list-style:none;margin:0}
 .taskRow{display:grid;grid-template-columns:minmax(200px,1fr) 196px 170px;align-items:center;gap:28px;border-bottom:1px solid var(--rule);padding:16px 16px 24px;scroll-margin:18px}
-.taskRow:focus{background:#edf2e9}
+.taskRow:focus{background:var(--sage)}
 .taskText{max-width:66ch}
 .taskText h3{margin-top:3px}
 .taskButtons{display:grid;justify-items:center;gap:2px;padding-top:12px}
@@ -141,9 +141,9 @@ main[data-screen=log]:has(.focusedTray){max-width:1072px}
 .dueWhen label{display:block;margin-bottom:6px;color:var(--muted);font-size:14px}
 .dueWhen select{width:100%}
 .taskButtons .remove{font-size:13px;color:var(--muted)}
-.taskText .attention,.attention{color:var(--amber)}
+.taskText .attention,.attention{color:var(--hold)}
 
-.walkthrough{display:flex;gap:8px 16px;align-items:center;background:var(--sage);padding:8px 16px;font-size:14px;color:#27483f}
+.walkthrough{display:flex;gap:8px 16px;align-items:center;background:var(--sage);padding:8px 16px;font-size:14px;color:var(--secondary)}
 .walkthrough .link{margin-left:auto}
 .walkthrough strong{white-space:nowrap}
 @media(max-width:1200px){
